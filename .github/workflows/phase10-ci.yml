@@ -1,0 +1,35 @@
+name: Phase 10 CI
+
+on:
+  push:
+    branches: [main, fix/phase10-training-validation]
+  pull_request:
+    branches: [main]
+
+jobs:
+  phase10-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install numpy scikit-learn lightgbm torch
+      
+      - name: Run Phase 10 tests
+        run: |
+          PYTHONPATH=src python -m pytest tests/phase10/ -v
+      
+      - name: Run affected regression tests
+        run: |
+          PYTHONPATH=src python -m pytest tests/phase4_3b/test_p3_model_registry.py -v
+      
+      - name: Run evaluation tests
+        run: |
+          PYTHONPATH=src python -m pytest tests/phase4_3b/test_p8_evaluation_metrics.py -v
