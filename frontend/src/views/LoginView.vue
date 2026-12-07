@@ -55,7 +55,10 @@ function handleFooter(name: string) {
 
     <main class="page-hero" aria-label="就业匹配门户">
       <PortalHeroMedia />
-      <p class="portal-summary">解析简历、查看能力画像，找到更适合的岗位。</p>
+      <section class="portal-summary" aria-labelledby="portal-heading">
+        <h1 id="portal-heading">让每一份热爱，找到未来的方向。</h1>
+        <p>简历智能解析、能力画像、岗位推荐与智能匹配。</p>
+      </section>
     </main>
 
     <dialog
@@ -172,6 +175,7 @@ function handleFooter(name: string) {
   inset: 84px clamp(12px, 4vw, 64px) auto auto;
   width: min(420px, calc(100% - 24px));
   max-width: none;
+  max-height: calc(100vh - 96px);
   max-height: calc(100dvh - 96px);
   margin: 0;
   padding: 0;
@@ -243,21 +247,27 @@ function handleFooter(name: string) {
     width: 43px;
   }
 }
-@media (max-width: 799px), (orientation: portrait) {
-  .portal-summary {
-    inset: auto 16px 20px;
-    width: fit-content;
-    max-width: calc(100% - 32px);
-    height: auto;
-    margin: 0 auto;
-    padding: 8px 12px;
-    clip-path: none;
-    white-space: normal;
-    text-align: center;
-    color: #203d67;
-    background: #f7fbfff2;
-    border-radius: 8px;
-  }
+.page-hero:has([data-requested-layout='still']) .portal-summary {
+  position: relative;
+  width: min(100%, 35rem);
+  height: auto;
+  padding: clamp(28px, 9vw, 72px) clamp(18px, 6vw, 48px);
+  overflow: visible;
+  clip-path: none;
+  white-space: normal;
+  color: #142f56;
+  text-shadow: 0 1px 4px #edf7ff;
+}
+.portal-summary h1 {
+  max-width: 11em;
+  margin: 0 0 12px;
+  font-size: clamp(26px, 5.6vw, 42px);
+  line-height: 1.25;
+}
+.portal-summary p {
+  margin: 0;
+  font-size: clamp(14px, 2.3vw, 17px);
+  line-height: 1.55;
 }
 @media (max-width: 520px) {
   .site-header {
