@@ -1,34 +1,17 @@
 <script setup lang="ts">
-import { onMounted, onUnmounted, ref } from 'vue'
+import { ref } from 'vue'
 
 import AuthCard from '@/components/login/AuthCard.vue'
+import PortalHeroMedia from '@/components/login/PortalHeroMedia.vue'
 import { useToast } from '@/composables/useToast'
 import type { AuthMode } from '@/types'
 
 import brandCap from '@/assets/art/brand-cap.png'
-import backgroundPoster from '@/assets/images/illustration/login-background-poster.webp'
-import backgroundVideo from '@/assets/images/illustration/login-background.mp4'
 
 const mode = ref<AuthMode>('login')
 const authDialog = ref<HTMLDialogElement | null>(null)
 const authOpen = ref(false)
 const { show } = useToast()
-const posterReady = ref(false)
-const videoPlaying = ref(false)
-const reducedMotion = ref(true)
-const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
-
-function syncMotionPreference() {
-  reducedMotion.value = motionPreference.matches
-  if (reducedMotion.value) videoPlaying.value = false
-}
-
-onMounted(() => {
-  syncMotionPreference()
-  motionPreference.addEventListener('change', syncMotionPreference)
-})
-onUnmounted(() => motionPreference.removeEventListener('change', syncMotionPreference))
-
 function openAuth(nextMode: 'login' | 'register') {
   mode.value = nextMode
   authDialog.value?.show()
@@ -70,33 +53,9 @@ function handleFooter(name: string) {
       </div>
     </header>
 
-    <main class="page-hero">
-      <div class="hero-background" aria-hidden="true">
-        <img
-          :src="backgroundPoster"
-          alt=""
-          width="896"
-          height="504"
-          fetchpriority="high"
-          :class="{ 'video-playing': videoPlaying }"
-          @load="posterReady = true"
-          @error="posterReady = true"
-        />
-        <video
-          v-if="posterReady && !reducedMotion"
-          :src="backgroundVideo"
-          width="1280"
-          height="720"
-          autoplay
-          muted
-          loop
-          playsinline
-          :class="{ 'video-playing': videoPlaying }"
-          @playing="videoPlaying = true"
-          @error="videoPlaying = false"
-        ></video>
-      </div>
-
+    <main class="page-hero" aria-label="就业匹配门户">
+      <PortalHeroMedia />
+      <p class="portal-summary">解析简历、查看能力画像，找到更适合的岗位。</p>
     </main>
 
     <dialog
@@ -125,12 +84,14 @@ function handleFooter(name: string) {
 <style scoped>
 .login-page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   background: #f6f9fe;
   color: #101c44;
 }
 .site-header {
+  flex-shrink: 0;
   min-height: 70px;
   position: relative;
   z-index: 4;
@@ -193,35 +154,17 @@ function handleFooter(name: string) {
 .page-hero {
   position: relative;
   isolation: isolate;
-  flex: 1;
+  flex: 1 1 auto;
   min-height: min(56.25vw, 350px);
-  background: #10254b;
+  background: #dcecff;
 }
-.hero-background {
+.portal-summary {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  display: grid;
-  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
-  place-items: center;
-  container-type: size;
-}
-.hero-background img,
-.hero-background video {
-  grid-area: 1 / 1;
-  display: block;
-  width: min(100%, calc(100cqh * 16 / 9));
-  height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: contain;
-}
-.hero-background img.video-playing,
-.hero-background video {
-  opacity: 0;
-}
-.hero-background video.video-playing {
-  opacity: 1;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .account-dialog {
@@ -259,6 +202,7 @@ function handleFooter(name: string) {
 }
 
 .site-footer {
+  flex-shrink: 0;
   height: 52px;
   display: flex;
   justify-content: center;
@@ -297,6 +241,22 @@ function handleFooter(name: string) {
   .brand-logo {
     height: 43px;
     width: 43px;
+  }
+}
+@media (max-width: 799px), (orientation: portrait) {
+  .portal-summary {
+    inset: auto 16px 20px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    height: auto;
+    margin: 0 auto;
+    padding: 8px 12px;
+    clip-path: none;
+    white-space: normal;
+    text-align: center;
+    color: #203d67;
+    background: #f7fbfff2;
+    border-radius: 8px;
   }
 }
 @media (max-width: 520px) {
