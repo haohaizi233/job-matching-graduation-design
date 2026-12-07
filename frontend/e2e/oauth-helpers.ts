@@ -101,6 +101,7 @@ export async function startOAuthFromLogin(
   provider: OAuthProviderId,
 ): Promise<void> {
   await page.goto('/#/login')
+  await page.getByRole('button', { name: '立即登录' }).click()
   await page
     .getByRole('button', { name: `${PROVIDER_LABEL[provider]}登录` })
     .click()

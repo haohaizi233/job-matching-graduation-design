@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import documentTile from '@/assets/icons/common/document-blue-tile.png'
-import targetTile from '@/assets/icons/common/target-purple-tile.png'
-import chartTile from '@/assets/icons/common/chart-bar-mint.png'
-import clockTile from '@/assets/icons/common/clock-orange-tile.png'
+import documentTile from '@/assets/icons/common/document-blue-tile.webp'
+import targetTile from '@/assets/icons/common/target-purple-tile.webp'
+import chartTile from '@/assets/icons/common/chart-bar-mint.webp'
+import clockTile from '@/assets/icons/common/clock-orange-tile.webp'
 
 const benefits = [
   {
@@ -86,7 +86,6 @@ const benefits = [
   line-height: 1.5;
   margin: 0;
   font-weight: 500;
-  white-space: nowrap;
 }
 @media (max-width: 900px) {
   .benefits {
@@ -111,7 +110,6 @@ const benefits = [
   }
   .benefit p {
     font-size: 12px;
-    white-space: normal;
   }
   .benefit-icon,
   .benefit-icon img {

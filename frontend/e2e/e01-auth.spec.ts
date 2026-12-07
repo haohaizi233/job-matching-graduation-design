@@ -35,7 +35,8 @@ test.describe('E01 注册、登录、退出', () => {
       await page.getByRole('button', { name: '个人账户菜单' }).click()
       await page.getByRole('button', { name: '退出登录' }).click()
       await expect(page).toHaveURL(/#\/login/)
-      await expect(page.locator('#username')).toBeVisible()
+      await expect(page.getByRole('button', { name: '立即登录' })).toBeVisible()
+      await expect(page.getByRole('dialog')).toBeHidden()
     })
 
     await test.step('E01-4 同一账号可再次登录（服务端会话非一次性）', async () => {
@@ -49,11 +50,30 @@ test.describe('E01 注册、登录、退出', () => {
     await registerAccount(BASE_URL, username)
 
     await page.goto('/#/login')
+    await page.getByRole('button', { name: '立即登录' }).click()
     await page.locator('#username').fill(username)
     await page.locator('#password').fill('WrongPass!2026x')
     await page.getByRole('button', { name: /^登\s*录$/ }).click()
 
     await expect(page).toHaveURL(/#\/login/)
     await expect(page.locator('form [role="alert"]')).not.toBeEmpty()
+  })
+
+  test('首页默认收起账号面板，登录和注册可分别展开', async ({ page }) => {
+    await page.goto('/#/login')
+    const panel = page.getByRole('dialog')
+    const loginButton = page.getByRole('button', { name: '立即登录' })
+    await expect(panel).toBeHidden()
+    await loginButton.click()
+    await expect(panel.getByRole('tab', { name: '登录' })).toHaveAttribute('aria-selected', 'true')
+    await page.keyboard.press('Escape')
+    await expect(panel).toBeHidden()
+    await expect(loginButton).toBeFocused()
+
+    await page.getByRole('button', { name: '立即注册' }).click()
+    await expect(panel.getByRole('tab', { name: '注册' })).toHaveAttribute('aria-selected', 'true')
+    await expect(panel.locator('#confirmPassword')).toBeVisible()
+    await panel.getByRole('button', { name: '收起账号面板' }).click()
+    await expect(panel).toBeHidden()
   })
 })

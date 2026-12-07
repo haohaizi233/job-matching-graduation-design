@@ -21,6 +21,8 @@ export type GlyphName =
   | 'briefcase'
   | 'eye'
   | 'eyeOff'
+  | 'user'
+  | 'lock'
 
 export interface NavItem {
   key: string

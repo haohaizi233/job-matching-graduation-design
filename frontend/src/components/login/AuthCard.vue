@@ -9,11 +9,9 @@ import { useOAuth } from '@/composables/useOAuth'
 import { useToast } from '@/composables/useToast'
 import type { AuthMode } from '@/types'
 
-import userIcon from '@/assets/icons/common/user-muted.png'
-import lockIcon from '@/assets/icons/common/lock-muted.png'
-import socialQq from '@/assets/icons/common/social-qq.png'
-import socialWechat from '@/assets/icons/common/social-wechat.png'
-import socialWeibo from '@/assets/icons/common/social-weibo.png'
+import socialQq from '@/assets/icons/common/social-qq.webp'
+import socialWechat from '@/assets/icons/common/social-wechat.webp'
+import socialWeibo from '@/assets/icons/common/social-weibo.webp'
 
 const props = defineProps<{ mode: AuthMode }>()
 const emit = defineEmits<{ (e: 'update:mode', mode: AuthMode): void }>()
@@ -37,11 +35,11 @@ const isRegister = computed(() => props.mode === 'register')
 const isReset = computed(() => props.mode === 'reset')
 
 const title = computed(() =>
-  props.mode === 'login' ? '欢迎回来 👋' : props.mode === 'register' ? '创建你的账号 ✨' : '重置登录密码',
+  props.mode === 'login' ? '欢迎回来' : props.mode === 'register' ? '创建账号' : '重置登录密码',
 )
 const description = computed(() =>
   props.mode === 'login'
-    ? '登录你的账号，继续使用大学生就业岗位画像与简历智能匹配系统'
+    ? '登录后可查看你的简历画像和岗位推荐'
     : props.mode === 'register'
       ? '注册账号，开启你的智能简历分析与职业匹配之旅'
       : '请输入注册邮箱，后续可对接后端邮件验证流程',
@@ -169,7 +167,7 @@ async function handleSocial(provider: string, label: string) {
         <div v-show="!isReset" class="input-group">
           <label for="username">用户名 / 邮箱</label>
           <div class="input-shell">
-            <img class="prefix" :src="userIcon" alt="" aria-hidden="true" />
+            <IconGlyph class="prefix" name="user" />
             <input
               id="username"
               v-model="username"
@@ -184,7 +182,7 @@ async function handleSocial(provider: string, label: string) {
         <div v-show="isRegister || isReset" class="input-group">
           <label for="email">电子邮箱</label>
           <div class="input-shell">
-            <img class="prefix" :src="userIcon" alt="" aria-hidden="true" />
+            <IconGlyph class="prefix" name="user" />
             <input id="email" v-model="email" name="email" type="email" autocomplete="email" placeholder="请输入有效电子邮箱" />
           </div>
         </div>
@@ -192,7 +190,7 @@ async function handleSocial(provider: string, label: string) {
         <div v-show="!isReset" class="input-group">
           <label for="password">密码</label>
           <div class="input-shell">
-            <img class="prefix" :src="lockIcon" alt="" aria-hidden="true" />
+            <IconGlyph class="prefix" name="lock" />
             <input
               id="password"
               v-model="password"
@@ -216,7 +214,7 @@ async function handleSocial(provider: string, label: string) {
         <div v-show="isRegister" class="input-group">
           <label for="confirmPassword">确认密码</label>
           <div class="input-shell">
-            <img class="prefix" :src="lockIcon" alt="" aria-hidden="true" />
+            <IconGlyph class="prefix" name="lock" />
             <input
               id="confirmPassword"
               v-model="confirmPassword"
@@ -280,54 +278,38 @@ async function handleSocial(provider: string, label: string) {
 
 <style scoped>
 .auth-card {
-  position: absolute;
-  top: 43px;
-  right: 5.7%;
-  width: 514px;
-  min-height: 857px;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(230, 236, 248, 0.7);
-  border-radius: 19px;
-  box-shadow: 0 11px 38px rgba(69, 107, 172, 0.09);
-  padding: 42px 44px 27px;
-  z-index: 2;
+  padding: 20px 24px 22px;
 }
 .tabs {
   display: flex;
-  height: 50px;
-  border-bottom: 2px solid #e6ebf4;
-  gap: 0;
+  min-height: 36px;
+  max-width: 220px;
+  margin-right: 48px;
+  padding: 3px;
+  gap: 3px;
+  border-radius: 11px;
+  background: #edf3fb;
 }
 .tab {
   flex: 1;
   border: 0;
   background: transparent;
-  position: relative;
-  padding: 0 0 15px;
+  border-radius: 8px;
+  padding: 4px 8px;
   color: #596885;
-  font-size: 24px;
-  font-weight: 800;
-  transition: 0.18s;
+  font-size: 14px;
+  font-weight: 700;
 }
 .tab[aria-selected='true'] {
-  color: #2073ff;
-}
-.tab[aria-selected='true']::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  height: 3px;
-  width: 64px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: #2f78ff;
-  border-radius: 5px;
+  background: #fff;
+  color: #185acb;
+  box-shadow: 0 1px 4px #223e671a;
 }
 .auth-content {
-  padding-top: 36px;
+  padding-top: 22px;
 }
 .welcome {
-  font-size: 28px;
+  font-size: 26px;
   font-weight: 900;
   margin: 0 0 9px;
   line-height: 1.35;
@@ -335,30 +317,30 @@ async function handleSocial(provider: string, label: string) {
   color: #0c1b40;
 }
 .welcome-desc {
-  font-size: 15.5px;
-  line-height: 1.8;
-  color: #77859e;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #536786;
   letter-spacing: 0.1px;
-  margin: 0 0 27px;
+  margin: 0 0 18px;
   font-weight: 500;
 }
 .input-group {
-  margin-bottom: 20px;
+  margin-bottom: 14px;
 }
 .input-group label {
   display: block;
-  margin-bottom: 11px;
-  font-weight: 800;
-  font-size: 16px;
+  margin-bottom: 7px;
+  font-weight: 700;
+  font-size: 14px;
   color: #162347;
 }
 .input-shell {
   display: flex;
   align-items: center;
-  border: 1.5px solid #dbe3ee;
-  border-radius: 9px;
-  background: #fff;
-  height: 54px;
+  border: 1px solid #d6e1ef;
+  border-radius: 10px;
+  background: #f8faff;
+  height: 48px;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 .input-shell:focus-within {
@@ -366,11 +348,10 @@ async function handleSocial(provider: string, label: string) {
   box-shadow: 0 0 0 3px #2f79ff17;
 }
 .input-shell .prefix {
-  width: 19px;
-  height: 19px;
-  margin-left: 20px;
-  object-fit: contain;
-  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  margin-left: 13px;
+  color: #72829e;
 }
 .input-shell input {
   flex: 1;
@@ -383,7 +364,7 @@ async function handleSocial(provider: string, label: string) {
   padding: 0 14px;
 }
 .input-shell input::placeholder {
-  color: #a4afc2;
+  color: #6b7e9d;
 }
 .input-shell .eye-toggle {
   display: grid;
@@ -413,7 +394,7 @@ async function handleSocial(provider: string, label: string) {
   align-items: center;
   gap: 10px;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 14px;
   color: #253553;
   cursor: pointer;
 }
@@ -429,7 +410,7 @@ async function handleSocial(provider: string, label: string) {
   padding: 0;
   background: none;
   color: #2476ff;
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 700;
 }
 .text-link:hover {
@@ -450,15 +431,14 @@ async function handleSocial(provider: string, label: string) {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 60px;
+  height: 50px;
   position: relative;
   border: 0;
   border-radius: 10px;
   background: linear-gradient(100deg, #3074ff, #5269ff 63%, #6259fa);
   color: white;
   font-weight: 800;
-  font-size: 20px;
-  letter-spacing: 3px;
+  font-size: 16px;
   box-shadow: 0 7px 15px rgba(37, 92, 255, 0.14);
   transition: filter 0.2s, transform 0.15s;
 }
@@ -485,12 +465,12 @@ async function handleSocial(provider: string, label: string) {
   height: 22px;
 }
 .other-methods {
-  margin-top: 31px;
+  margin-top: 18px;
   display: flex;
   align-items: center;
   gap: 17px;
-  color: #a2acbf;
-  font-size: 14px;
+  color: #60728e;
+  font-size: 13px;
   white-space: nowrap;
 }
 .other-methods::before,
@@ -503,9 +483,8 @@ async function handleSocial(provider: string, label: string) {
 .socials {
   display: flex;
   justify-content: space-around;
-  gap: 18px;
-  margin-top: 23px;
-  padding: 0 0 0 76px;
+  gap: 8px;
+  margin-top: 12px;
 }
 .social-button {
   background: none;
@@ -517,11 +496,11 @@ async function handleSocial(provider: string, label: string) {
   color: #71809a;
   font-size: 14px;
   padding: 0;
-  min-width: 65px;
+  min-width: 56px;
 }
 .social-button img {
-  width: 60px;
-  height: 60px;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
   transition: transform 0.2s;
 }
@@ -540,12 +519,11 @@ async function handleSocial(provider: string, label: string) {
   color: #b3bdcd;
 }
 .notice {
-  margin-top: 27px;
-  min-height: 69px;
+  margin-top: 16px;
   border: 1px solid #d9e6ff;
   background: linear-gradient(90deg, #f0f5ff, #f4f7ff);
   border-radius: 10px;
-  padding: 14px 15px;
+  padding: 10px 12px;
   display: flex;
   align-items: flex-start;
   gap: 10px;
@@ -558,7 +536,7 @@ async function handleSocial(provider: string, label: string) {
 }
 .notice p {
   margin: 0;
-  color: #7a88a5;
+  color: #526783;
   font-size: 12.5px;
   line-height: 1.65;
 }
@@ -577,47 +555,18 @@ async function handleSocial(provider: string, label: string) {
   margin-bottom: 30px;
 }
 .auth-reset .notice {
-  margin-top: 100px;
+  margin-top: 24px;
 }
 
-@media (max-width: 1150px) {
-  .auth-card {
-    right: 3%;
-    width: 470px;
-    padding: 36px 32px;
-  }
-}
-@media (max-width: 900px) {
-  .auth-card {
-    position: relative;
-    top: auto;
-    right: auto;
-    align-self: center;
-    width: min(94%, 514px);
-    min-height: auto;
-    margin: 35px 0 0;
-    padding: 35px;
-  }
-}
 @media (max-width: 520px) {
   .auth-card {
-    padding: 25px 20px;
-    margin-top: 24px;
-  }
-  .tab {
-    font-size: 20px;
-  }
-  .auth-content {
-    padding-top: 27px;
+    padding: 20px 16px;
   }
   .welcome {
-    font-size: 24px;
+    font-size: 22px;
   }
   .welcome-desc {
     font-size: 13px;
-  }
-  .socials {
-    padding: 0 10px;
   }
   .notice p {
     font-size: 11.5px;

@@ -15,7 +15,7 @@ test.describe('E09 未认证及 Token 失效', () => {
   test('未登录访问受保护页被引导到登录页', async ({ page }) => {
     await page.goto('/#/dashboard')
     await expect(page).toHaveURL(/#\/login/)
-    await expect(page.locator('#username')).toBeVisible()
+    await expect(page.getByRole('button', { name: '立即登录' })).toBeVisible()
 
     await page.goto('/#/matching')
     await expect(page).toHaveURL(/#\/login/)
@@ -38,7 +38,7 @@ test.describe('E09 未认证及 Token 失效', () => {
     await page.reload()
 
     await expect(page).toHaveURL(/#\/login/, { timeout: 15_000 })
-    await expect(page.locator('#username')).toBeVisible()
+    await expect(page.getByRole('button', { name: '立即登录' })).toBeVisible()
     // 不得在失效后继续展示用户信息
     await expect(page.locator('.user-menu-button')).toHaveCount(0)
     // 本地会话已清除

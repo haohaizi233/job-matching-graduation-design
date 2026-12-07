@@ -10,6 +10,10 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  preview: {
+    // FRP 固定转发到指定端口，预览进程不能自动占用相邻服务端口。
+    strictPort: true,
+  },
   server: {
     port: 5173,
     // 忽略测试产物目录：Playwright outputDir（e2e/.artifacts）在 dev root 内，

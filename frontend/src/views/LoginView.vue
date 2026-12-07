@@ -1,23 +1,43 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
 import AuthCard from '@/components/login/AuthCard.vue'
-import BenefitList from '@/components/login/BenefitList.vue'
 import { useToast } from '@/composables/useToast'
 import type { AuthMode } from '@/types'
 
 import brandCap from '@/assets/art/brand-cap.png'
-import loginSky from '@/assets/art/login-sky.png'
-import loginArtwork from '@/assets/art/login-artwork.png'
+import backgroundPoster from '@/assets/images/illustration/login-background-poster.webp'
+import backgroundVideo from '@/assets/images/illustration/login-background.mp4'
 
 const mode = ref<AuthMode>('login')
+const authDialog = ref<HTMLDialogElement | null>(null)
+const authOpen = ref(false)
 const { show } = useToast()
+const posterReady = ref(false)
+const videoPlaying = ref(false)
+const reducedMotion = ref(true)
+const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)')
 
-const headerHint = computed(() => (mode.value === 'register' ? '已有账号?' : '还没有账号?'))
-const headerActionLabel = computed(() => (mode.value === 'register' ? '立即登录' : '立即注册'))
+function syncMotionPreference() {
+  reducedMotion.value = motionPreference.matches
+  if (reducedMotion.value) videoPlaying.value = false
+}
 
-function toggleHeaderMode() {
-  mode.value = mode.value === 'register' ? 'login' : 'register'
+onMounted(() => {
+  syncMotionPreference()
+  motionPreference.addEventListener('change', syncMotionPreference)
+})
+onUnmounted(() => motionPreference.removeEventListener('change', syncMotionPreference))
+
+function openAuth(nextMode: 'login' | 'register') {
+  mode.value = nextMode
+  authDialog.value?.show()
+  authOpen.value = true
+}
+
+function closeAuth() {
+  authDialog.value?.close()
+  authOpen.value = false
 }
 
 function handleFooter(name: string) {
@@ -33,28 +53,62 @@ function handleFooter(name: string) {
         <span class="brand-title">大学生就业岗位画像与简历智能匹配系统</span>
       </div>
       <div class="header-actions">
-        <span class="header-hint">{{ headerHint }}</span>
-        <button type="button" class="register-link" @click="toggleHeaderMode">{{ headerActionLabel }}</button>
+        <button
+          type="button"
+          class="auth-entry"
+          aria-haspopup="dialog"
+          aria-controls="account-dialog"
+          @click="openAuth('register')"
+        >立即注册</button>
+        <button
+          type="button"
+          class="auth-entry primary"
+          aria-haspopup="dialog"
+          aria-controls="account-dialog"
+          @click="openAuth('login')"
+        >立即登录</button>
       </div>
     </header>
 
     <main class="page-hero">
-      <img class="sky-patch" :src="loginSky" alt="" aria-hidden="true" />
-      <img class="artwork" :src="loginArtwork" alt="" aria-hidden="true" />
+      <div class="hero-background" aria-hidden="true">
+        <img
+          :src="backgroundPoster"
+          alt=""
+          width="896"
+          height="504"
+          fetchpriority="high"
+          :class="{ 'video-playing': videoPlaying }"
+          @load="posterReady = true"
+          @error="posterReady = true"
+        />
+        <video
+          v-if="posterReady && !reducedMotion"
+          :src="backgroundVideo"
+          width="1280"
+          height="720"
+          autoplay
+          muted
+          loop
+          playsinline
+          :class="{ 'video-playing': videoPlaying }"
+          @playing="videoPlaying = true"
+          @error="videoPlaying = false"
+        ></video>
+      </div>
 
-      <section class="marketing" aria-label="产品介绍">
-        <h1>
-          让每一位大学生
-          <span class="gradient-heading">找到更合适的职业起点</span>
-        </h1>
-        <p class="marketing-copy">
-          基于你的简历画像和求职意向，<br />利用 AI 智能分析，精准匹配优质岗位，助力从校园走向职场。
-        </p>
-        <BenefitList />
-      </section>
-
-      <AuthCard v-model:mode="mode" />
     </main>
+
+    <dialog
+      id="account-dialog"
+      ref="authDialog"
+      class="account-dialog"
+      aria-label="账号登录与注册"
+      @keydown.esc.stop.prevent="closeAuth"
+    >
+      <button type="button" class="close-auth" aria-label="收起账号面板" autofocus @click="closeAuth">×</button>
+      <AuthCard v-if="authOpen" v-model:mode="mode" />
+    </dialog>
 
     <footer class="site-footer">
       <span>© 2024 大学生就业岗位画像与简历智能匹配系统</span>
@@ -77,7 +131,7 @@ function handleFooter(name: string) {
   color: #101c44;
 }
 .site-header {
-  height: 70px;
+  min-height: 70px;
   position: relative;
   z-index: 4;
   background: linear-gradient(90deg, #fafcff, #f7faff);
@@ -110,102 +164,98 @@ function handleFooter(name: string) {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   white-space: nowrap;
 }
-.header-hint {
-  font-size: 15px;
-  font-weight: 600;
-  color: #52617d;
-}
-.register-link {
-  height: 44px;
-  min-width: 114px;
-  border: 1.5px solid #a8c2ff;
+.auth-entry {
+  min-height: 40px;
+  padding: 0 13px;
+  border: 1px solid #c4d5f2;
   border-radius: 10px;
   color: #2470ff;
   background: linear-gradient(180deg, #fff, #f7faff);
-  font-size: 17px;
-  font-weight: 800;
-  transition: 0.2s;
+  font-size: 14px;
+  font-weight: 700;
 }
-.register-link:hover {
+.auth-entry:hover {
   border-color: #2469ff;
   background: #eff5ff;
+}
+.auth-entry.primary {
+  color: #fff;
+  background: #185acb;
+  border-color: #185acb;
+}
+.auth-entry.primary:hover {
+  background: #124cae;
 }
 
 .page-hero {
   position: relative;
   isolation: isolate;
   flex: 1;
-  min-height: 936px;
-  overflow: hidden;
-  background:
-    radial-gradient(ellipse 50% 43% at 91% 17%, #b8d8ff 0%, rgba(186, 218, 255, 0.55) 46%, transparent 100%),
-    radial-gradient(ellipse 62% 67% at 48% 22%, #c8e0ff 0%, #dbeaff 46%, transparent 86%),
-    linear-gradient(118deg, #f4faff 0%, #e4f0ff 46%, #d6e8ff 75%, #eff6ff 100%);
+  min-height: min(56.25vw, 350px);
+  background: #10254b;
 }
-.page-hero::after {
-  content: '';
+.hero-background {
   position: absolute;
-  inset: auto 0 0 0;
-  height: 10%;
-  z-index: -1;
-  background: linear-gradient(0deg, rgba(250, 252, 255, 0.5), transparent);
-  pointer-events: none;
-}
-.sky-patch {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 856px;
-  height: 940px;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  container-type: size;
+}
+.hero-background img,
+.hero-background video {
+  grid-area: 1 / 1;
+  display: block;
+  width: min(100%, calc(100cqh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
   object-fit: contain;
 }
-.artwork {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 856px;
-  height: 940px;
-  z-index: -1;
-  pointer-events: none;
-  object-fit: contain;
-  object-position: bottom left;
+.hero-background img.video-playing,
+.hero-background video {
+  opacity: 0;
+}
+.hero-background video.video-playing {
+  opacity: 1;
 }
 
-.marketing {
-  padding-top: 77px;
-  padding-left: max(55px, 7.05vw);
-  width: 58%;
-  position: relative;
-  z-index: 1;
-}
-.marketing h1 {
-  font-size: 47px;
-  line-height: 1.3;
-  letter-spacing: 1px;
-  font-weight: 900;
-  margin: 0 0 15px;
-  color: #08183e;
-}
-.marketing h1 .gradient-heading {
-  display: block;
-  background: linear-gradient(95deg, #2a81ff 4%, #396df7 43%, #8942fa 86%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  white-space: nowrap;
-}
-.marketing-copy {
-  color: #697891;
-  line-height: 1.72;
-  font-size: 19px;
-  letter-spacing: 0.1px;
-  font-weight: 500;
+.account-dialog {
+  position: fixed;
+  inset: 84px clamp(12px, 4vw, 64px) auto auto;
+  width: min(420px, calc(100% - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 96px);
   margin: 0;
+  padding: 0;
+  border: 1px solid #dce5f3;
+  border-radius: 20px;
+  background: #fff;
+  color: inherit;
+  box-shadow: 0 18px 55px #10254b45;
+  z-index: 8;
+}
+.close-auth {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 10px;
+  background: #eff4fb;
+  color: #324869;
+  font-size: 24px;
+  line-height: 1;
+}
+.close-auth:hover {
+  background: #e2edfc;
 }
 
 .site-footer {
@@ -233,42 +283,10 @@ function handleFooter(name: string) {
   .brand-title {
     font-size: 18px;
   }
-  .marketing {
-    padding-left: 50px;
-    width: 52%;
-  }
-  .marketing h1 {
-    font-size: 37px;
-  }
-  .marketing-copy {
-    font-size: 16px;
-  }
 }
 @media (max-width: 900px) {
-  .page-hero {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-    overflow: hidden;
-    padding-bottom: 45px;
-  }
-  .marketing {
-    width: 100%;
-    padding: 56px 30px 20px;
-  }
-  .marketing h1 {
-    font-size: clamp(28px, 5vw, 43px);
-  }
-  .marketing-copy {
-    font-size: 16px;
-  }
-  .artwork {
-    opacity: 0.32;
-    object-fit: cover;
-    object-position: bottom left;
-  }
   .site-header {
-    height: 66px;
+    min-height: 66px;
     padding: 0 22px;
   }
   .brand-title {
@@ -279,9 +297,6 @@ function handleFooter(name: string) {
   .brand-logo {
     height: 43px;
     width: 43px;
-  }
-  .header-hint {
-    display: none;
   }
 }
 @media (max-width: 520px) {
@@ -299,20 +314,13 @@ function handleFooter(name: string) {
     width: 35px;
     height: 38px;
   }
-  .register-link {
-    min-width: 78px;
-    height: 35px;
-    font-size: 13px;
+  .auth-entry {
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 12px;
   }
-  .marketing {
-    padding: 44px 20px 10px;
-  }
-  .marketing h1 {
-    letter-spacing: 0;
-    font-size: clamp(27px, 7vw, 36px);
-  }
-  .marketing-copy {
-    font-size: 13px;
+  .account-dialog {
+    right: 12px;
   }
   .site-footer {
     flex-wrap: wrap;

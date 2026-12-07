@@ -33,6 +33,7 @@ test.describe('E15 OAuth 安全基线', () => {
   test('E15-1 未配置凭据的平台显示暂未开放且不产生假成功', async ({ page }) => {
     await test.step('E15-1a 登录页微博按钮禁用并标注暂未开放', async () => {
       await page.goto('/#/login')
+      await page.getByRole('button', { name: '立即登录' }).click()
       const weibo = page.getByRole('button', { name: '微博登录' })
       await expect(weibo).toBeDisabled()
       await expect(weibo).toContainText('暂未开放')

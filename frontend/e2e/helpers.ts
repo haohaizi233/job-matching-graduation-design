@@ -79,6 +79,7 @@ export async function loginViaUi(
   password = STUDENT_PASSWORD,
 ): Promise<void> {
   await page.goto('/#/login')
+  await page.getByRole('button', { name: '立即登录' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#password').fill(password)
   await page.getByRole('button', { name: /^登\s*录$/ }).click()
@@ -92,7 +93,7 @@ export async function registerViaUi(
   password = STUDENT_PASSWORD,
 ): Promise<void> {
   await page.goto('/#/login')
-  await page.getByRole('tab', { name: '注册' }).click()
+  await page.getByRole('button', { name: '立即注册' }).click()
   await page.locator('#username').fill(username)
   await page.locator('#email').fill(`${username}@synthetic.test`)
   await page.locator('#password').fill(password)
